@@ -91,6 +91,31 @@ run), the checks start anyway.
 
 Windows service name: `TorHost`.
 
+## Updating the Tor runtime
+
+`Tor/torrc.template` contains the base Tor configuration. TorHost only replaces
+the `{HiddenServicePorts}` placeholder with lines generated from
+`appsettings.json` and writes the result to `Tor/torrc` at startup. Do not edit
+the generated `torrc` — it is recreated on every start.
+
+To update Tor, you can take a `torrc` from a current Tor Browser build (or
+another official distribution) and use it as the new template. Keep or add the
+`{HiddenServicePorts}` placeholder on its own line — without it no hidden
+service ports will be published. Also keep the settings TorHost relies on:
+
+- `SocksPort 9050` — the proxy used by external self-checks;
+- `ControlPort 9051` and `CookieAuthentication 1` — used to wait for the
+  `HS_DESC UPLOADED` event and for graceful shutdown;
+- `HiddenServiceDir hidden_service` — TorHost reads the onion address from
+  `hidden_service/hostname`;
+- `DataDirectory .\Data` and the `GeoIPFile`/`GeoIPv6File` paths, unless you
+  update them consistently.
+
+`Tor/tor.exe`, `Tor/Data/geoip`, `Tor/Data/geoip6`, and the contents of
+`Tor/PluggableTransports/` can also be replaced with files from the same Tor
+Browser build. Keep the file names and directory layout: the template references
+`PluggableTransports\lyrebird.exe` and `PluggableTransports\conjure-client.exe`.
+
 ## Build
 
 ```powershell
@@ -184,6 +209,32 @@ transient-ошибках (`0x06` и т.п.) выполняются повтор�
 - Удалить Windows-сервис: `TorHost.exe -r`
 
 Имя Windows-сервиса: `TorHost`.
+
+## Обновление Tor
+
+`Tor/torrc.template` содержит базовую конфигурацию Tor. TorHost лишь заменяет
+заглушку `{HiddenServicePorts}` на строки, сгенерированные из
+`appsettings.json`, и при старте записывает результат в `Tor/torrc`. Не
+редактируйте сгенерированный `torrc` — он пересоздаётся при каждом запуске.
+
+Для обновления Tor можно взять `torrc` из актуальной сборки Tor Browser (или
+другого официального дистрибутива) и использовать его как новый шаблон.
+Обязательно сохраните (или добавьте) заглушку `{HiddenServicePorts}` отдельной
+строкой — без неё порты скрытых сервисов не будут опубликованы. Также сохраните
+настройки, на которые рассчитывает TorHost:
+
+- `SocksPort 9050` — прокси для внешних self-check;
+- `ControlPort 9051` и `CookieAuthentication 1` — ожидание события
+  `HS_DESC UPLOADED` и корректная остановка;
+- `HiddenServiceDir hidden_service` — из `hidden_service/hostname` читается
+  onion-адрес;
+- `DataDirectory .\Data` и пути `GeoIPFile`/`GeoIPv6File`, если только вы не
+  обновите их согласованно.
+
+`Tor/tor.exe`, `Tor/Data/geoip`, `Tor/Data/geoip6` и содержимое
+`Tor/PluggableTransports/` также можно заменить файлами из той же сборки Tor
+Browser. Сохраняйте имена файлов и структуру каталогов: шаблон ссылается на
+`PluggableTransports\lyrebird.exe` и `PluggableTransports\conjure-client.exe`.
 
 ## Сборка
 
