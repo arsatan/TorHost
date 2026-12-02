@@ -108,10 +108,11 @@ service ports will be published. Also keep the settings TorHost relies on:
   `HS_DESC UPLOADED` event and for graceful shutdown;
 - `HiddenServiceDir hidden_service` — TorHost reads the onion address from
   `hidden_service/hostname`;
-- `DataDirectory .\Data` and the `GeoIPFile`/`GeoIPv6File` paths, unless you
-  update them consistently.
+- `DataDirectory .\Data` — Tor state and the control cookie;
+- `GeoIPFile .\geoip` and `GeoIPv6File .\geoip6` — relative to the Tor
+  directory; keep these paths in sync with the actual file locations.
 
-`Tor/tor.exe`, `Tor/Data/geoip`, `Tor/Data/geoip6`, and the contents of
+`Tor/tor.exe`, `Tor/geoip`, `Tor/geoip6`, and the contents of
 `Tor/PluggableTransports/` can also be replaced with files from the same Tor
 Browser build. Keep the file names and directory layout: the template references
 `PluggableTransports\lyrebird.exe` and `PluggableTransports\conjure-client.exe`.
@@ -228,10 +229,11 @@ transient-ошибках (`0x06` и т.п.) выполняются повтор�
   `HS_DESC UPLOADED` и корректная остановка;
 - `HiddenServiceDir hidden_service` — из `hidden_service/hostname` читается
   onion-адрес;
-- `DataDirectory .\Data` и пути `GeoIPFile`/`GeoIPv6File`, если только вы не
-  обновите их согласованно.
+- `DataDirectory .\Data` — состояние Tor и control-cookie;
+- `GeoIPFile .\geoip` и `GeoIPv6File .\geoip6` — пути относительно каталога
+  Tor; держите их в соответствии с фактическим расположением файлов.
 
-`Tor/tor.exe`, `Tor/Data/geoip`, `Tor/Data/geoip6` и содержимое
+`Tor/tor.exe`, `Tor/geoip`, `Tor/geoip6` и содержимое
 `Tor/PluggableTransports/` также можно заменить файлами из той же сборки Tor
 Browser. Сохраняйте имена файлов и структуру каталогов: шаблон ссылается на
 `PluggableTransports\lyrebird.exe` и `PluggableTransports\conjure-client.exe`.
