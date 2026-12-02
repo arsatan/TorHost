@@ -13,7 +13,7 @@ SocksPort 9050
 ControlPort 9051
 HiddenServiceDir hidden_service
 
-# Список HiddenServicePort генерируется из appsettings.json -> TorHost.Services
+# HiddenServicePort List. Generated from appsettings.json -> TorHost.Services
 {HiddenServicePorts}
 
 AvoidDiskWrites 1
