@@ -1,11 +1,11 @@
-﻿using System.Collections;
-using System.ComponentModel;
-using System.Configuration.Install;
-using System.Diagnostics;
+﻿using System.Diagnostics;
 using System.ServiceProcess;
 
 public class TorHostInstaller
 {
+    private const string DisplayName = "TorHost";
+    private const string Description = "Tor hidden-service proxy for existing services";
+
     public static bool IsServiceInstalled(string serviceName)
     {
         return ServiceController.GetServices()
@@ -14,16 +14,14 @@ public class TorHostInstaller
 
     public static bool IsServiceRunning(string serviceName)
     {
-        using (var controller = new ServiceController(serviceName))
+        using var controller = new ServiceController(serviceName);
+        try
         {
-            try {
-
-                return controller.Status == ServiceControllerStatus.Running;
-            }
-            catch (InvalidOperationException)
-            {
-                return false;
-            }
+            return controller.Status == ServiceControllerStatus.Running;
+        }
+        catch (InvalidOperationException)
+        {
+            return false;
         }
     }
 
@@ -31,107 +29,82 @@ public class TorHostInstaller
     {
         if (!IsServiceInstalled(serviceName))
             return;
-        using (var controller = new ServiceController(serviceName))
+
+        using var controller = new ServiceController(serviceName);
+        try
         {
-            try
+            if (controller.Status != ServiceControllerStatus.Running)
             {
-                if (controller.Status != ServiceControllerStatus.Running)
-                {
-                    controller.Start();
-                    controller.WaitForStatus(ServiceControllerStatus.Running, TimeSpan.FromSeconds(30));
-                }
-            }
-            catch (InvalidOperationException)
-            {
-                return;
+                controller.Start();
+                controller.WaitForStatus(ServiceControllerStatus.Running, TimeSpan.FromSeconds(30));
             }
         }
+        catch (InvalidOperationException)
+        {
+        }
     }
+
     public static void StopService(string serviceName)
     {
         if (!IsServiceInstalled(serviceName))
             return;
-        using (var controller = new ServiceController(serviceName))
+
+        using var controller = new ServiceController(serviceName);
+        if (controller.Status == ServiceControllerStatus.Running)
         {
-            if (controller.Status == ServiceControllerStatus.Running)
-            {
-                controller.Stop();
-                controller.WaitForStatus(ServiceControllerStatus.Stopped, TimeSpan.FromSeconds(30));
-            }
+            controller.Stop();
+            controller.WaitForStatus(ServiceControllerStatus.Stopped, TimeSpan.FromSeconds(30));
         }
     }
 
     public static void InstallService()
     {
-        // установить
-        using (ProjectInstaller pi = new ProjectInstaller())
-        {
-            IDictionary savedState = new Hashtable();
-            try
-            {
-                pi.Context = new InstallContext();
-                pi.Context.Parameters.Add("assemblypath", Process.GetCurrentProcess().MainModule.FileName);
-                foreach (Installer i in pi.Installers)
-                    i.Context = pi.Context;
-                pi.Install(savedState);
-                pi.Commit(savedState);
-            }
-            catch (Exception ex)
-            {
-                Console.WriteLine(ex.Message);
-                pi.Rollback(savedState);
-            }
-        }
+        var exePath = Environment.ProcessPath
+            ?? throw new InvalidOperationException("Cannot resolve the TorHost executable path.");
+
+        // sc.exe expects each option and its value as separate arguments ("binPath=" "...").
+        RunSc(
+            "create", "TorHost",
+            "binPath=", $"\"{exePath}\"",
+            "start=", "auto",
+            "DisplayName=", DisplayName);
+        RunSc("description", "TorHost", Description);
     }
 
     public static void RemoveService()
     {
-        using (ProjectInstaller pi = new ProjectInstaller())
-        {
-            try
-            {
-                pi.Context = new InstallContext();
-                pi.Context.Parameters.Add("assemblypath", Process.GetCurrentProcess().MainModule.FileName);
-                foreach (Installer i in pi.Installers)
-                    i.Context = pi.Context;
-                pi.Uninstall(null);
-            }
-            catch (Exception ex)
-            {
-                Console.WriteLine(ex.Message);
-            }
-        }
+        RunSc("delete", "TorHost");
     }
 
     public static bool IsUserAdministrator()
     {
-        var identity = System.Security.Principal.WindowsIdentity.GetCurrent();
+        using var identity = System.Security.Principal.WindowsIdentity.GetCurrent();
         var principal = new System.Security.Principal.WindowsPrincipal(identity);
         return principal.IsInRole(System.Security.Principal.WindowsBuiltInRole.Administrator);
     }
-}
-[RunInstaller(true)]
-public class ProjectInstaller : Installer
-{
-    public ProjectInstaller()
+
+    private static void RunSc(params string[] arguments)
     {
-        var processInstaller = new ServiceProcessInstaller
+        var startInfo = new ProcessStartInfo(Path.Combine(Environment.SystemDirectory, "sc.exe"))
         {
-            Account = ServiceAccount.LocalSystem,
+            UseShellExecute = false,
+            CreateNoWindow = true,
+            RedirectStandardOutput = true,
+            RedirectStandardError = true,
         };
 
-        var serviceInstaller = new ServiceInstaller
-        {
-            ServiceName = "TorHost",
-            DisplayName = "TorHost",
-            Description = "Tor hidden-service proxy for existing services",
-            StartType = ServiceStartMode.Automatic,
-            //DelayedAutoStart = true,
-        };
-        Installers.AddRange(
-        [
-            processInstaller,
-            serviceInstaller
-        ]);
+        foreach (var argument in arguments)
+            startInfo.ArgumentList.Add(argument);
+
+        using var process = Process.Start(startInfo)
+            ?? throw new InvalidOperationException("Failed to start sc.exe.");
+
+        var output = process.StandardOutput.ReadToEnd();
+        var error = process.StandardError.ReadToEnd();
+        process.WaitForExit();
+
+        if (process.ExitCode != 0)
+            throw new InvalidOperationException(
+                $"sc.exe {string.Join(' ', arguments)} failed with exit code {process.ExitCode}: {output}{error}".Trim());
     }
 }

@@ -361,3 +361,14 @@ MigrationBackup/
 
 # Fody - auto-generated XML schema
 FodyWeavers.xsd
+
+# Tor runtime files and hidden-service keys
+Tor/Data/lock
+Tor/Data/state
+Tor/Data/control_auth_cookie
+Tor/Data/keys/
+Tor/Data/pt_state/
+Tor/Data/onion-auth/
+Tor/Data/cached-*
+Tor/Data/unverified-*
+Tor/hidden_service/

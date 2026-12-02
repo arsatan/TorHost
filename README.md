@@ -1,5 +1,26 @@
 ﻿# TorHost
 
+TorHost is a lightweight Tor hidden-service proxy for services that are already
+running on the local machine or network. It generates `torrc` from
+`appsettings.json`, starts and stops `tor.exe`, publishes every configured
+service through a Tor onion address, and periodically checks each service both
+internally and externally.
+
+Key features:
+
+- hidden services generated from a single `appsettings.json`;
+- self-contained Tor runtime with pluggable transports (Snowflake, obfs4, etc.);
+- internal TCP checks and external HTTP/TCP self-checks through Tor SOCKS5;
+- console and Windows service modes;
+- no built-in SSH server, ASP.NET Core web host, `HttpListener`, or command
+  server — TorHost only exposes services that are already running.
+
+The Russian documentation follows below.
+
+---
+
+## Русская документация
+
 Лёгкий Tor hidden-service прокси для уже запущенных в системе сервисов.
 
 `TorHost`:
@@ -84,8 +105,8 @@ transient-ошибках (`0x06` и т.п.) выполняются повтор�
 ## Сборка
 
 ```powershell
-dotnet restore 'w:\.NET\TorHost.Lite\TorHost.csproj'
-dotnet build 'w:\.NET\TorHost.Lite\TorHost.csproj' --no-restore -c Release
+dotnet restore TorHost.csproj
+dotnet build TorHost.csproj --no-restore -c Release
 ```
 
 Готовый output: `bin/Release/net10.0/`.
