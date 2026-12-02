@@ -106,11 +106,18 @@ service ports will be published. Also keep the settings TorHost relies on:
 - `SocksPort 9050` — the proxy used by external self-checks;
 - `ControlPort 9051` and `CookieAuthentication 1` — used to wait for the
   `HS_DESC UPLOADED` event and for graceful shutdown;
-- `HiddenServiceDir hidden_service` — TorHost reads the onion address from
-  `hidden_service/hostname`;
+- `HiddenServiceDir hidden_service` — the hidden-service directory;
 - `DataDirectory .\Data` — Tor state and the control cookie;
 - `GeoIPFile .\geoip` and `GeoIPv6File .\geoip6` — relative to the Tor
   directory; keep these paths in sync with the actual file locations.
+
+`HiddenServiceDir` also determines where the onion address is stored. After the
+first launch, Tor writes the generated address to the `hostname` file inside
+that directory — `Tor/hidden_service/hostname` with the default template, where
+`Tor` is the working directory of `tor.exe`. TorHost reads the address from
+there. Keep this directory private: it contains the hidden-service keys and is
+excluded by `.gitignore`. If you change `HiddenServiceDir` without moving the
+existing directory, Tor will generate a new onion address.
 
 `Tor/tor.exe`, `Tor/geoip`, `Tor/geoip6`, and the contents of
 `Tor/PluggableTransports/` can also be replaced with files from the same Tor
@@ -227,11 +234,18 @@ transient-ошибках (`0x06` и т.п.) выполняются повтор�
 - `SocksPort 9050` — прокси для внешних self-check;
 - `ControlPort 9051` и `CookieAuthentication 1` — ожидание события
   `HS_DESC UPLOADED` и корректная остановка;
-- `HiddenServiceDir hidden_service` — из `hidden_service/hostname` читается
-  onion-адрес;
+- `HiddenServiceDir hidden_service` — каталог скрытого сервиса;
 - `DataDirectory .\Data` — состояние Tor и control-cookie;
 - `GeoIPFile .\geoip` и `GeoIPv6File .\geoip6` — пути относительно каталога
   Tor; держите их в соответствии с фактическим расположением файлов.
+
+`HiddenServiceDir` также определяет, где хранится onion-адрес. После первого
+запуска Tor записывает сгенерированный адрес в файл `hostname` внутри этого
+каталога — при настройке по умолчанию это `Tor/hidden_service/hostname`, где
+`Tor` — рабочий каталог `tor.exe`. TorHost читает адрес оттуда. Держите этот
+каталог закрытым: в нём лежат ключи скрытого сервиса, и он исключён в
+`.gitignore`. Если изменить `HiddenServiceDir`, не перенеся существующий
+каталог, Tor сгенерирует новый onion-адрес.
 
 `Tor/tor.exe`, `Tor/geoip`, `Tor/geoip6` и содержимое
 `Tor/PluggableTransports/` также можно заменить файлами из той же сборки Tor
