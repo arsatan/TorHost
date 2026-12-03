@@ -91,6 +91,27 @@ run), the checks start anyway.
 
 Windows service name: `TorHost`.
 
+## Using the Tor SOCKS proxy
+
+TorHost does not include an SSH server, but the Tor instance it runs exposes a
+SOCKS5 proxy on `127.0.0.1:9050`. Local clients can use it to reach external
+services, including other hidden services. For example, to connect to an SSH
+server published as a `.onion` address, put the following into `sshconnect.bat`
+(replace the placeholders with your own paths and values):
+
+```bat
+ssh -v -i <path_to_idrsa>\id_rsa  -o "ProxyCommand=<path_to_ncat>/ncat.exe -v --proxy 127.0.0.1:9050 --proxy-type socks5 --proxy-dns remote %%h %%p"  -o "StrictHostKeyChecking=accept-new" <ssh_username>@<onion_address>.onion
+```
+
+`ncat` acts here as a bridge between SSH and SOCKS5, and `--proxy-dns remote`
+makes Tor resolve the `.onion` address. `%%h` and `%%p` are the host and port
+passed by OpenSSH to `ProxyCommand`, written with doubled percent signs for a
+`.bat` file.
+
+If key-based authentication fails and the remote SSH server allows password
+authentication, you will see the usual password prompt. Tor only carries the
+connection; it does not replace SSH authentication.
+
 ## Updating the Tor runtime
 
 `Tor/torrc.template` contains the base Tor configuration. TorHost only replaces
@@ -217,6 +238,26 @@ transient-ошибках (`0x06` и т.п.) выполняются повтор�
 - Удалить Windows-сервис: `TorHost.exe -r`
 
 Имя Windows-сервиса: `TorHost`.
+
+## Использование SOCKS-прокси Tor
+
+В составе TorHost нет SSH-сервера, но запущенный им Tor поднимает SOCKS5-прокси
+`127.0.0.1:9050`. Через него локальные клиенты могут подключаться к внешним
+сервисам, в том числе к другим скрытым сервисам. Например, чтобы подключиться
+по SSH к серверу с `.onion`-адресом, создайте `sshconnect.bat` (замените
+заглушки на свои пути и значения):
+
+```bat
+ssh -v -i <path_to_idrsa>\id_rsa  -o "ProxyCommand=<path_to_ncat>/ncat.exe -v --proxy 127.0.0.1:9050 --proxy-type socks5 --proxy-dns remote %%h %%p"  -o "StrictHostKeyChecking=accept-new" <ssh_username>@<onion_address>.onion
+```
+
+`ncat` здесь работает как мост между SSH и SOCKS5, а `--proxy-dns remote`
+заставляет разрешать `.onion`-адрес через прокси. `%%h` и `%%p` — хост и порт,
+которые OpenSSH передаёт в `ProxyCommand`; в `.bat`-файле знаки `%` удваиваются.
+
+Если авторизация по ключу не пройдёт, а на удалённом SSH-сервере разрешён вход
+по логину и паролю, вы увидите обычное приглашение ввода пароля. Tor лишь
+проводит соединение и не заменяет аутентификацию SSH.
 
 ## Обновление Tor
 
